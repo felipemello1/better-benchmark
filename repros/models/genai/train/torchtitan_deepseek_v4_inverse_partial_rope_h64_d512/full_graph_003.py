@@ -1,0 +1,34 @@
+class GraphModule(torch.nn.Module):
+    def forward(self, primals_2: "f32[4096, 1, 32][32, 32, 1]cuda:0", primals_3: "f32[4096, 1, 32][32, 32, 1]cuda:0", tangents_1: "bf16[4096, 64, 512][32768, 512, 1]cuda:0"):
+        # Backward of forward node: File: /data/users/felipemello/research_with_llms/frameworks_non_training/better-benchmark/.worktrees/bb11_partial_rope_cat/scripts/capture_torchtitan.py:131 in inverse_partial_rope, code: return torch.cat([nope, rotate_pairs(rope, cos, -sin)], dim=-1)
+        slice_1: "bf16[4096, 64, 448][32768, 512, 1]cuda:0" = torch.ops.aten.slice.Tensor(tangents_1, 2, 0, 448)
+        slice_2: "bf16[4096, 64, 64][32768, 512, 1]cuda:0" = torch.ops.aten.slice.Tensor(tangents_1, 2, 448, 512);  tangents_1 = None
+
+        # Backward of forward node: File: /data/users/felipemello/research_with_llms/frameworks_non_training/better-benchmark/.worktrees/bb11_partial_rope_cat/scripts/capture_torchtitan.py:126 in rotate_pairs, code: return torch.stack((a * cos - b * sin, a * sin + b * cos), -1).flatten(-2).type_as(x)
+        convert_element_type_2: "f32[4096, 64, 64][4096, 64, 1]cuda:0" = torch.ops.prims.convert_element_type.default(slice_2, torch.float32);  slice_2 = None
+        view_2: "f32[4096, 64, 32, 2][4096, 64, 2, 1]cuda:0" = torch.ops.aten.reshape.default(convert_element_type_2, [4096, 64, 32, 2]);  convert_element_type_2 = None
+        select: "f32[4096, 64, 32][4096, 64, 2]cuda:0" = torch.ops.aten.select.int(view_2, -1, 0)
+        select_1: "f32[4096, 64, 32][4096, 64, 2]cuda:0" = torch.ops.aten.select.int(view_2, -1, 1);  view_2 = None
+        mul_4: "f32[4096, 64, 32][2048, 32, 1]cuda:0" = torch.ops.aten.mul.Tensor(select_1, primals_2)
+
+        # Backward of forward node: File: /data/users/felipemello/research_with_llms/frameworks_non_training/better-benchmark/.worktrees/bb11_partial_rope_cat/scripts/capture_torchtitan.py:131 in inverse_partial_rope, code: return torch.cat([nope, rotate_pairs(rope, cos, -sin)], dim=-1)
+        neg: "f32[4096, 1, 32][32, 32, 1]cuda:0" = torch.ops.aten.neg.default(primals_3);  primals_3 = None
+
+        # Backward of forward node: File: /data/users/felipemello/research_with_llms/frameworks_non_training/better-benchmark/.worktrees/bb11_partial_rope_cat/scripts/capture_torchtitan.py:126 in rotate_pairs, code: return torch.stack((a * cos - b * sin, a * sin + b * cos), -1).flatten(-2).type_as(x)
+        mul_5: "f32[4096, 64, 32][2048, 32, 1]cuda:0" = torch.ops.aten.mul.Tensor(select_1, neg);  select_1 = None
+        neg_1: "f32[4096, 64, 32][2048, 32, 1]cuda:0" = torch.ops.aten.neg.default(select)
+        mul_6: "f32[4096, 64, 32][2048, 32, 1]cuda:0" = torch.ops.aten.mul.Tensor(neg_1, neg);  neg_1 = neg = None
+        add_1: "f32[4096, 64, 32][2048, 32, 1]cuda:0" = torch.ops.aten.add.Tensor(mul_4, mul_6);  mul_4 = mul_6 = None
+        mul_7: "f32[4096, 64, 32][2048, 32, 1]cuda:0" = torch.ops.aten.mul.Tensor(select, primals_2);  select = primals_2 = None
+        add_2: "f32[4096, 64, 32][2048, 32, 1]cuda:0" = torch.ops.aten.add.Tensor(mul_5, mul_7);  mul_5 = mul_7 = None
+
+        # Backward of forward node: File: /data/users/felipemello/research_with_llms/frameworks_non_training/better-benchmark/.worktrees/bb11_partial_rope_cat/scripts/capture_torchtitan.py:125 in rotate_pairs, code: a, b = x.float().unflatten(-1, (-1, 2)).unbind(-1)
+        unsqueeze_2: "f32[4096, 64, 32, 1][2048, 32, 1, 1]cuda:0" = torch.ops.aten.unsqueeze.default(add_2, 3);  add_2 = None
+        unsqueeze_3: "f32[4096, 64, 32, 1][2048, 32, 1, 1]cuda:0" = torch.ops.aten.unsqueeze.default(add_1, 3);  add_1 = None
+        cat_2: "f32[4096, 64, 32, 2][4096, 64, 2, 1]cuda:0" = torch.ops.aten.cat.default([unsqueeze_2, unsqueeze_3], -1);  unsqueeze_2 = unsqueeze_3 = None
+        view_3: "f32[4096, 64, 64][4096, 64, 1]cuda:0" = torch.ops.aten.reshape.default(cat_2, [4096, 64, 64]);  cat_2 = None
+        convert_element_type_3: "bf16[4096, 64, 64][4096, 64, 1]cuda:0" = torch.ops.prims.convert_element_type.default(view_3, torch.bfloat16);  view_3 = None
+
+        # Backward of forward node: File: /data/users/felipemello/research_with_llms/frameworks_non_training/better-benchmark/.worktrees/bb11_partial_rope_cat/scripts/capture_torchtitan.py:130 in inverse_partial_rope, code: nope, rope = torch.split(o, [o.shape[-1] - 2 * cos.shape[-1], 2 * cos.shape[-1]], dim=-1)
+        cat_3: "bf16[4096, 64, 512][32768, 512, 1]cuda:0" = torch.ops.aten.cat.default([slice_1, convert_element_type_3], 2);  slice_1 = convert_element_type_3 = None
+        return (cat_3, None, None)
