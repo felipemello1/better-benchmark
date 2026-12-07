@@ -93,6 +93,8 @@ TRANSPARENT_OPS = {
     torch.ops.aten.transpose.int,
     torch.ops.aten.select.int,
     torch.ops.aten.as_strided.default,
+    torch.ops.aten.split.Tensor,
+    torch.ops.aten.split_with_sizes.default,
 }
 
 # Reads of a tensor's symbolic size/stride/offset. They exist only in a
